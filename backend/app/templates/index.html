@@ -1,0 +1,1745 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampoDigital - Seu Campo na Mão</title>
+    <!-- Inclui o Tailwind CSS para estilização rápida e responsiva -->
+    <script nonce="{{ csp_nonce }}" src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- Inclui a biblioteca Chart.js para gráficos -->
+    <script nonce="{{ csp_nonce }}" src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"
+            integrity="sha384-jb8JQMbMoBUzgWatfe6COACi2ljcDdZQ2OxczGA3bGNeWe+6DChMTBJemed7ZnvJ"
+            crossorigin="anonymous"></script>
+
+    <!-- Inclui a fonte Inter do Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+          rel="stylesheet">
+
+    <style>
+        .hidden { display: none; }
+        /* Definindo variáveis CSS para a paleta de cores */
+        :root {
+            --color-verde-escuro: #1A5230; /* Dark Green */
+            --color-laranja: #FF8C00; /* Orange */
+            --color-amarelo: #FFD700; /* Gold (não usada diretamente em todo lugar, mas pode ser um destaque) */
+            --color-verde-claro: #D4EDDA; /* Light Green */
+            --color-beige: #F5F5DC; /* Beige/Cream */
+            --color-branco: #FFFFFF; /* White */
+            --color-cinza-escuro: #333333; /* Dark Gray */
+            --color-cinza-claro: #CCCCCC; /* Light Gray */
+            --color-red-soft: #EF4444; /* Tailwind red-500 */
+            --color-green-strong: #10B981; /* Example green-600 equivalent for messages */
+            --color-promotions-background: #FFFBEB; /* Cor de fundo para Promoções (amarelo claro) */
+            --color-promotions-border: #FBBF24; /* Cor da borda para Promoções (amarelo mais forte) */
+        }
+
+        /* Estilos globais e da paleta */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--color-beige); /* Fundo geral da página */
+            color: var(--color-cinza-escuro); /* Texto de corpo */
+            display: flex; /* Para layout flexível */
+            min-height: 100vh;
+        }
+
+        /* Cores de texto primárias e secundárias */
+        .text-verde-escuro { color: var(--color-verde-escuro); }
+        .bg-verde-escuro { background-color: var(--color-verde-escuro); }
+        .text-laranja { color: var(--color-laranja); }
+        .bg-laranja { background-color: var(--color-laranja); }
+        .text-verde-claro { color: var(--color-verde-claro); }
+        .bg-verde-claro { background-color: var(--color-verde-claro); }
+        .text-beige { color: var(--color-beige); }
+        .bg-beige { background-color: var(--color-beige); }
+        .text-branco { color: var(--color-branco); }
+        .bg-branco { background-color: var(--color-branco); }
+        .text-cinza-escuro { color: var(--color-cinza-escuro); }
+        .bg-cinza-escuro { background-color: var(--color-cinza-escuro); }
+        .text-cinza-claro { color: var(--color-cinza-claro); }
+        .bg-cinza-claro { background-color: var(--color-cinza-claro); }
+        .text-red-soft { color: var(--color-red-soft); }
+        .text-green-600 { color: var(--color-green-strong); }
+
+        /* Animação para o título */
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-8px); }
+            60% { transform: translateY(-4px); }
+        }
+        .animate-bounce-custom {
+            animation: bounce 2s infinite;
+        }
+
+        /* Estilo para o conteúdo da análise da IA */
+        .analysis-content {
+            white-space: pre-wrap; /* Preserva quebras de linha e espaços da resposta da IA */
+            text-align: left;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: var(--color-verde-claro); /* Fundo verde claro para análise */
+            border: 1px solid var(--color-cinza-claro);
+            border-radius: 8px;
+            font-size: 0.9em;
+            color: var(--color-cinza-escuro);
+        }
+        .analysis-content strong {
+            display: block;
+            margin-top: 0.5em;
+            margin-bottom: 0.2em;
+            font-size: 1em;
+            color: var(--color-verde-escuro); /* Títulos de seção da análise */
+        }
+
+        /* Mensagens de gráfico sobrepostas */
+        .chart-message-overlay {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 10;
+            background-color: rgba(255, 255, 255, 0.9);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            width: 90%;
+            border: 1px solid var(--color-cinza-claro);
+        }
+
+        /* Limita linhas de texto em notícias */
+        .line-clamp-3 {
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        /* Estilos para os modais (Alerta e Contato) */
+        #customModal, #contactModal {
+            transition: opacity 0.3s ease-in-out;
+            background-color: rgba(0, 0, 0, 0.6);
+        }
+        #customModal > div, #contactModal > div {
+            background-color: var(--color-branco);
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Botões primários (Verde Escuro) */
+        .btn-primary {
+            background-color: var(--color-verde-escuro);
+            color: var(--color-branco);
+            font-weight: 700;
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px; /* rounded-full */
+            transition: all 0.3s ease-in-out;
+            transform: scale(1);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .btn-primary:hover {
+            background-color: #153D26; /* Um verde um pouco mais escuro no hover */
+            transform: scale(1.02);
+            box-shadow: 0 6px 8px rgba(0, 0, 0, 0.15);
+        }
+        .btn-primary:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(26, 82, 48, 0.5); /* ring-3 com cor verde escuro */
+        }
+
+        /* Botões secundários (Laranja) - para editar/verificar */
+        .btn-secondary {
+            background-color: var(--color-laranja);
+            color: var(--color-branco);
+            font-weight: 700;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            transition: all 0.3s ease-in-out;
+            transform: scale(1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .btn-secondary:hover {
+            background-color: #E67E00; /* Um laranja um pouco mais escuro */
+            transform: scale(1.02);
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.15);
+        }
+        .btn-secondary:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(255, 140, 0, 0.5); /* ring-3 com cor laranja */
+        }
+
+        /* Botões de Perigo (Vermelho Suave) */
+        .btn-danger {
+            background-color: var(--color-red-soft);
+            color: var(--color-branco);
+            font-weight: 700;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            transition: all 0.3s ease-in-out;
+            transform: scale(1);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .btn-danger:hover {
+            background-color: #DC2626; /* Um vermelho um pouco mais escuro */
+            transform: scale(1.02);
+            box-shadow: 0 3px 5px rgba(0, 0, 0, 0.15);
+        }
+        .btn-danger:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.5); /* ring-3 com cor vermelha */
+        }
+
+        /* Estilo para cards gerais */
+        .card-container {
+            background-color: var(--color-branco);
+            border-radius: 0.75rem; /* rounded-lg */
+            box-shadow: 0 10px 15px rgba(0, 0, 0, 0.1); /* shadow-xl */
+        }
+
+        /* Estilo para inputs e selects */
+        .form-input {
+            padding: 0.75rem;
+            border: 1px solid var(--color-cinza-claro);
+            border-radius: 0.375rem; /* rounded-md */
+            width: 100%;
+            box-sizing: border-box; /* Garante que padding e border não aumentem a largura total */
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: var(--color-laranja);
+            box-shadow: 0 0 0 2px rgba(255, 140, 0, 0.3); /* ring-2 focus:ring-orange-400 */
+        }
+
+        /* Sidebar Styling */
+        .sidebar {
+            width: 250px; /* Fixed width */
+            background-color: var(--color-verde-escuro);
+            padding: 2rem 1rem;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-shrink: 0; /* Prevents shrinking */
+            min-height: 100vh; /* Ensures it stretches full height */
+            position: sticky; /* Sticky or fixed depending on desired scroll behavior */
+            top: 0;
+            left: 0;
+            z-index: 20; /* Above other content when collapsed on mobile */
+        }
+        .sidebar-logo-container {
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+        .sidebar-logo {
+            width: 100%; /* Adjust as needed */
+            max-width: 180px;
+            height: auto;
+            border-radius: 0.5rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.8rem 1.25rem;
+            color: var(--color-branco);
+            font-size: 1.1rem;
+            font-weight: 500;
+            border-radius: 0.5rem;
+            margin-bottom: 0.75rem;
+            transition: all 0.2s ease-in-out;
+            text-decoration: none;
+            width: 100%; /* Ensure link takes full width */
+        }
+        .sidebar-nav a:hover, .sidebar-nav a.active {
+            background-color: var(--color-laranja); /* Highlight active/hovered link */
+            transform: translateX(5px);
+        }
+        .sidebar-icon {
+            width: 24px;
+            height: 24px;
+            fill: currentColor; /* Inherit color from parent link */
+        }
+
+        /* Main content area adjustment for sidebar */
+        .main-app-content { /* Renamed for clarity, it's the main dynamic content wrapper */
+            flex-grow: 1;
+            padding: 2rem;
+            display: flex;
+            justify-content: center; /* Center content within the main area */
+            align-items: flex-start; /* Align content to the top */
+        }
+
+        /* Mobile adjustments for sidebar (optional, but good for PWA) */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative; /* Not sticky on mobile */
+                padding: 1rem;
+                flex-direction: row;
+                justify-content: space-around;
+                flex-wrap: wrap;
+            }
+            .sidebar-logo-container {
+                display: none; /* Hide large logo on small screens */
+            }
+            .sidebar-nav {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 0.5rem;
+            }
+            .sidebar-nav a {
+                padding: 0.5rem 0.75rem;
+                font-size: 0.9rem;
+                margin-bottom: 0;
+            }
+            .main-app-content {
+                padding: 1rem;
+            }
+        }
+
+        /* Estilos para a página Premium */
+        .botao-assinar {
+            background: linear-gradient(to right, #2ecc71, #27ae60);
+            color: white;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 10px;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            font-weight: bold;
+            display: inline-block;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+        }
+        .botao-assinar:hover {
+            background: #1e8449;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+        }
+        #loadingOverlay {
+            display: flex;
+        }
+        #loadingOverlay.hidden {
+            display: none;
+        }
+
+        /* Estilos específicos para a página Admin */
+        #adminPage .user-table-header th {
+            background-color: var(--color-verde-escuro);
+            color: var(--color-branco);
+            padding: 0.75rem 0.5rem;
+            text-align: left;
+            font-weight: 600;
+            border-radius: 0.5rem 0.5rem 0 0; /* Arredondar só os cantos superiores */
+        }
+        #adminPage .user-table-header th:first-child { border-top-left-radius: 0.75rem; }
+        #adminPage .user-table-header th:last-child { border-top-right-radius: 0.75rem; }
+        #adminPage .user-row td {
+            padding: 0.5rem;
+            border-bottom: 1px solid var(--color-cinza-claro);
+            vertical-align: top; /* Alinha o conteúdo ao topo, se houver quebra de linha */
+        }
+        #adminPage .user-row:last-child td {
+            border-bottom: none;
+        }
+        #adminPage .user-row:nth-child(even) {
+            background-color: var(--color-beige);
+        }
+        #adminPage .user-row .action-buttons {
+            display: flex;
+            flex-wrap: wrap; /* Permite quebrar linha em telas menores */
+            gap: 0.5rem;
+        }
+        #adminPage .user-row .action-buttons button {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.8rem;
+        }
+
+        /* Estilos para o chat */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 600px; /* Altura fixa para o chat */
+            border: 1px solid var(--color-cinza-claro);
+            border-radius: 8px;
+            background-color: var(--color-branco);
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            flex-grow: 1;
+            padding: 1rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .chat-message-bubble {
+            max-width: 80%;
+            padding: 0.6rem 0.9rem;
+            border-radius: 1.2rem;
+            font-size: 0.95rem;
+            word-wrap: break-word;
+        }
+
+        .chat-message-user {
+            background-color: var(--color-laranja);
+            color: var(--color-branco);
+            align-self: flex-end;
+            border-bottom-right-radius: 0.3rem; /* Pequeno ajuste para o "rabo" do balão */
+        }
+
+        .chat-message-ai {
+            background-color: var(--color-verde-claro);
+            color: var(--color-cinza-escuro);
+            align-self: flex-start;
+            border-bottom-left-radius: 0.3rem; /* Pequeno ajuste para o "rabo" do balão */
+        }
+
+        .chat-input-area {
+            display: flex;
+            padding: 1rem;
+            border-top: 1px solid var(--color-cinza-claro);
+            background-color: var(--color-beige);
+            gap: 0.5rem;
+        }
+
+        .chat-input {
+            flex-grow: 1;
+            padding: 0.75rem;
+            border: 1px solid var(--color-cinza-claro);
+            border-radius: 9999px; /* rounded-full */
+            font-size: 1rem;
+            background-color: var(--color-branco);
+        }
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--color-verde-escuro);
+            box-shadow: 0 0 0 2px rgba(26, 82, 48, 0.3);
+        }
+
+        .chat-send-btn {
+            background-color: var(--color-verde-escuro);
+            color: var(--color-branco);
+            font-weight: 600;
+            padding: 0.75rem 1.25rem;
+            border-radius: 9999px;
+            transition: all 0.2s ease-in-out;
+        }
+        .chat-send-btn:hover {
+            background-color: #153D26;
+        }
+
+        /* Estilos para a página de Promoções */
+        #promotionsPage .promotion-card {
+            background-color: var(--color-promotions-background); /* Amarelo claro */
+            border: 1px solid var(--color-promotions-border); /* Borda amarela */
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            overflow: hidden; /* Garante que a imagem não transborde */
+        }
+
+        #promotionsPage .promotion-card img {
+            width: 100%;
+            height: 200px; /* Altura fixa para as imagens das promoções */
+            object-fit: cover; /* Garante que a imagem cubra o espaço sem distorcer */
+            border-bottom: 1px solid var(--color-promotions-border);
+        }
+
+        #promotionsPage .promotion-card .promo-content {
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        #promotionsPage .promotion-card .promo-title {
+            color: var(--color-verde-escuro); /* Título verde escuro */
+            font-weight: 700;
+            font-size: 1.25rem;
+        }
+
+        #promotionsPage .promotion-card .promo-description {
+            color: var(--color-cinza-escuro);
+            font-size: 0.9rem;
+        }
+
+        #promotionsPage .promotion-card .promo-link-btn {
+            display: inline-block;
+            background-color: var(--color-laranja); /* Botão laranja */
+            color: var(--color-branco);
+            font-weight: 700;
+            padding: 0.6rem 1rem;
+            border-radius: 9999px;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.2s ease-in-out;
+            margin-top: 0.5rem;
+        }
+
+        /* COLE ESTE NOVO CÓDIGO NO SEU CSS */
+
+        .sidebar-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem; /* Define um espaçamento consistente entre os botões visíveis */
+        }
+
+        #promotionsPage .promotion-card .promo-link-btn:hover {
+            background-color: #E67E00; /* Laranja mais escuro no hover */
+            transform: scale(1.02);
+        }
+        #promotionsPage .admin-promo-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+
+        /* Estilo para a área de drop de imagem */
+        .image-upload-area {
+            border: 2px dashed var(--color-cinza-claro);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            color: var(--color-cinza-escuro);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 120px;
+        }
+        .image-upload-area:hover {
+            background-color: var(--color-beige);
+        }
+        .image-upload-area.drag-over {
+            background-color: var(--color-verde-claro);
+            border-color: var(--color-verde-escuro);
+        }
+        .image-preview {
+            max-width: 100%;
+            max-height: 150px;
+            margin-top: 10px;
+            border-radius: 4px;
+            object-fit: contain; /* Garante que a imagem inteira seja visível */
+        }
+
+        /* NOVO: Estilo para o botão Fale Conosco */
+        #contactUsBtn {
+            position: fixed; /* Posição fixa na tela */
+            top: 1.5rem;
+            right: 1.5rem;
+            z-index: 30; /* Acima da sidebar e do conteúdo */
+            background-color: var(--color-laranja);
+            color: var(--color-branco);
+            padding: 0.75rem 1.25rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            transition: all 0.2s ease-in-out;
+        }
+        #contactUsBtn:hover {
+            transform: scale(1.05);
+            background-color: #E67E00;
+        }
+
+        /* Estilos para a nova Home Page e Sidebar (REGRAS DUPLICADAS REMOVIDAS) */
+        .summary-card {
+            background-color: #F9FAFB; /* gray-50 */
+            padding: 1rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            border: 1px solid #E5E7EB; /* gray-200 */
+            text-align: center;
+            transition: transform 0.2s ease-in-out;
+        }
+        .summary-card:hover {
+            transform: translateY(-4px);
+        }
+        .summary-card-icon {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-left: auto;
+            margin-right: auto;
+            margin-bottom: 0.5rem;
+        }
+        .summary-card-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: #4B5563; /* gray-600 */
+        }
+        .summary-card-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--color-verde-escuro);
+        }
+        .action-button {
+            background-color: var(--color-verde-escuro);
+            color: var(--color-branco);
+            padding: 1rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            text-align: center;
+            font-weight: 600;
+            transition: all 0.2s ease-in-out;
+        }
+        .action-button:hover {
+            background-color: var(--color-laranja);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+        }
+        .btn-premium-sidebar {
+            background-color: var(--color-laranja);
+            color: var(--color-branco);
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 1.2rem;
+            font-weight: 700;
+            padding: 1.25rem 1rem;
+            border-radius: 0.5rem;
+            border: 2px solid transparent;
+            transition: all 0.2s ease-in-out;
+            text-decoration: none;
+            margin-bottom: 1rem;
+        }
+        .btn-premium-sidebar:hover {
+            background-color: #E67E00; /* Laranja mais escuro */
+            border-color: var(--color-branco);
+        }
+        .btn-admin-sidebar {
+            background-color: #1E40AF; /* blue-800 */
+            color: var(--color-branco);
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            transition: all 0.2s ease-in-out;
+            text-decoration: none;
+        }
+        .btn-admin-sidebar:hover {
+            background-color: #1C3A94; /* blue-900 */
+        }
+
+        /* Estilos para a nova Splash Page (Landing Page) */
+        #splashScreen.full-page {
+            width: 100%;
+            max-width: 100%;
+            padding: 0;
+            background-color: var(--color-branco);
+        }
+        .splash-hero {
+            background-image: linear-gradient(to top, rgba(26, 82, 48, 0.8), rgba(26, 82, 48, 0.6)), url('https://images.unsplash.com/photo-1560493676-04071c5f467b?q=80&w=1974&auto=format&fit=crop');
+            background-size: cover;
+            background-position: center;
+        }
+        .splash-benefit-card {
+            background-color: #F9FAFB;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .splash-benefit-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+        .splash-feature-card {
+            border-radius: 0.75rem;
+            overflow: hidden;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            border: 1px solid #E5E7EB;
+        }
+        .splash-pricing-card {
+            background: linear-gradient(135deg, var(--color-verde-escuro), #153d26);
+        }
+
+    </style>
+    <script nonce="{{ csp_nonce }}" src="{{ url_for('static', filename='campo-digital.js') }}" defer></script>
+</head>
+<body class="flex">
+    <div class="text-center text-sm py-2 bg-green-900 text-white">Demonstração local · dados fictícios e respostas de exemplo · sem cobrança</div>
+<!-- NOVO: Botão Fale Conosco (inicialmente oculto) -->
+<button id="contactUsBtn" class="hidden">Fale Conosco</button>
+
+<!-- NOVO: Modal do Fale Conosco -->
+<div id="contactModal" class="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center hidden z-50">
+    <div class="bg-branco p-8 rounded-lg shadow-xl w-full max-w-lg text-left">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-2xl font-bold text-verde-escuro">Fale Conosco</h3>
+            <button id="closeContactModalBtn" class="text-2xl font-bold text-cinza-escuro hover:text-red-soft">&times;
+            </button>
+        </div>
+        <p class="mb-6 text-cinza-escuro">Envie-nos seu feedback, sugestão ou relate um problema. Sua opinião é muito
+            importante para nós!</p>
+        <form id="contactForm" class="space-y-4">
+            <input type="text" id="contactSubject" placeholder="Assunto (ex: Sugestão, Bug no Estoque) *" required
+                   class="form-input rounded-md">
+            <textarea id="contactMessage" placeholder="Sua mensagem detalhada aqui... *" required rows="6"
+                      class="form-input rounded-md"></textarea>
+            <button type="submit" id="submitContactFormBtn" class="btn-primary w-full rounded-full">
+                Enviar Mensagem
+            </button>
+        </form>
+        <p id="contactFormMessage" class="mt-4 text-sm text-center"></p>
+    </div>
+</div>
+
+<!-- Custom Alert/Confirm Modal -->
+<div id="customModal" class="fixed inset-0 bg-gray-600 bg-opacity-75 flex items-center justify-center hidden z-50">
+    <div class="bg-branco p-8 rounded-lg shadow-xl w-96 text-center">
+        <h3 id="modalTitle" class="text-2xl font-bold mb-4"></h3>
+        <p id="modalMessage" class="mb-6"></p>
+        <div id="modalButtons" class="flex justify-center space-x-4">
+            <button id="modalConfirmBtn" class="btn-primary">
+                OK
+            </button>
+            <button id="modalCancelBtn" class="btn-secondary">
+                Cancelar
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Sidebar de Navegação (Hidden by default, shown after login) -->
+<aside id="sidebar" class="sidebar hidden">
+    <div class="sidebar-logo-container">
+        <!-- Caminho da imagem ajustado para placeholder para funcionar em qualquer ambiente. Substitua pelo seu arquivo 'static/logo_campodigital.jpg' -->
+        <img src="/static/logo_campodigital.jpg" alt="Campo Digital Logo" class="sidebar-logo">
+    </div>
+    <nav class="sidebar-nav">
+        <div><a href="#" data-page="home">
+            <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                 stroke-width="1.5" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                      d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h7.5"/>
+            </svg>
+            Meu Campo
+        </a>
+            <a href="#" data-page="profile" id="myProfileLink">
+                <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                     stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z"/>
+                </svg>
+                Meu Perfil
+            </a>
+            <a href="#" data-page="despesas">
+                <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                     stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414-.336.75-.75.75h-1.5a.75.75 0 01-.75-.75V4.5m3 0v.375c0 .621-.504 1.125-1.125 1.125h-2.25"/>
+                </svg>
+                Despesas
+            </a>
+            <a href="#" data-page="estoque">
+                <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                     stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/>
+                </svg>
+                Estoque
+            </a>
+            <a href="#" data-page="animais">
+                <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                     stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M14.25 9.75L16.5 12l-2.25 2.25m-4.5 0L7.5 12l2.25-2.25M6 20.25h12A2.25 2.25 0 0020.25 18V9.75a2.25 2.25 0 00-2.25-2.25H6A2.25 2.25 0 003.75 9.75v8.25A2.25 2.25 0 006 20.25z"/>
+                </svg>
+                Rebanho
+            </a>
+            <a href="#" data-page="plantio">
+                <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                     stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.898 20.624l-.219.22a3.375 3.375 0 00-4.773-4.773l.22-.219a3.375 3.375 0 004.774 4.774z"/>
+                </svg>
+                Plantio
+            </a>
+            <a href="#" data-page="chat" id="chatLink">
+                <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                     stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.94-.416-1.258a11.94 11.94 0 01-2.16-5.224C2.03 8.25 6.06 4.5 11.025 4.5 16.99 4.5 21 8.444 21 12z"/>
+                </svg>
+                Amigo do Campo
+            </a>
+            <a href="#" data-page="promotions" id="promotionsLink">
+                <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                     stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/>
+                </svg>
+                Promoções
+            </a>
+        </div>
+
+        <div class="w-full pt-4 sidebar-actions mt-auto"><a href="#" data-page="premium" id="premiumLink"
+                                                            class="btn-premium-sidebar">
+            🏆 Assinar Premium
+        </a>
+            <a href="#" data-page="admin" id="adminLink" class="btn-admin-sidebar" style="display: none;">
+                <svg class="sidebar-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                     stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                          d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0h9.75m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75"/>
+                </svg>
+                Admin
+            </a>
+            <button id="logoutBtn" class="btn-danger w-full">
+                Sair
+            </button>
+        </div>
+    </nav>
+</aside>
+
+<!-- Main Content Area -->
+<div class="main-app-content">
+    <!-- NOVA TELA: Splash/Landing Page (Inicialmente visível ou oculta por JS) -->
+    <div id="splashScreen" class="w-full hidden">
+        <!-- Header da Landing Page -->
+        <header class="bg-branco shadow-md sticky top-0 z-40">
+            <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+                <div class="flex items-center">
+                    <!-- Caminho da imagem ajustado para placeholder -->
+                    <img src="/static/logo_campodigital.jpg" alt="CampoDigital Logo" class="h-12 w-auto">
+                </div>
+                <div class="flex items-center space-x-2 md:space-x-4">
+                    <button id="goToLoginBtn"
+                            class="text-verde-escuro font-semibold hover:text-laranja transition duration-300 px-3 py-2 text-sm md:text-base">
+                        Iniciar Sessão
+                    </button>
+                    <button id="goToRegisterBtn" class="btn-primary px-4 md:px-6 py-2 text-sm md:text-base">Fazer
+                        Registo
+                    </button>
+                </div>
+            </nav>
+        </header>
+
+        <main>
+            <!-- Seção Hero -->
+            <section class="splash-hero text-white py-20 md:py-32">
+                <div class="container mx-auto px-6 text-center">
+                    <h1 class="text-4xl md:text-6xl font-extrabold leading-tight mb-4">Transforme a Gestão da Sua
+                        Propriedade Rural</h1>
+                    <p class="text-lg md:text-xl text-green-100 max-w-3xl mx-auto mb-8">Do controle de despesas à
+                        análise de solo com Inteligência Artificial, o CampoDigital unifica todas as ferramentas que
+                        você precisa para tomar decisões mais inteligentes e lucrativas. Comece de graça.</p>
+                    <div class="flex flex-col sm:flex-row justify-center gap-4">
+                        <button id="goToRegisterBtnBottom" class="btn-primary py-3 px-8 text-lg">Começar Gratuitamente
+                        </button>
+                        <a href="#features"
+                           class="bg-laranja text-white font-bold py-3 px-8 text-lg rounded-full hover:bg-yellow-600 transition duration-300">Ver
+                            como funciona</a>
+                    </div>
+                </div>
+            </section>
+
+            <section id="features" class="py-16 bg-white">
+                <div class="container mx-auto px-6">
+                    <h2 class="text-3xl md:text-4xl font-bold text-center text-verde-escuro mb-4">Uma Ferramenta
+                        Completa para o Produtor Moderno</h2>
+                    <p class="text-center text-lg text-gray-600 max-w-3xl mx-auto mb-12">Veja tudo o que o CampoDigital
+                        pode fazer por você e pela sua propriedade.</p>
+
+                    <div class="mb-16">
+                        <h3 class="text-2xl font-semibold text-center text-laranja mb-8">Simplifique sua Gestão
+                            Diária</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+                            <div class="splash-benefit-card">
+                                <svg class="w-12 h-12 mx-auto mb-4 text-laranja" xmlns="http://www.w3.org/2000/svg"
+                                     fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                          d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414-.336.75-.75.75h-1.5a.75.75 0 01-.75-.75V4.5m3 0v.375c0 .621-.504 1.125-1.125 1.125h-2.25"/>
+                                </svg>
+                                <h4 class="text-xl font-bold text-verde-escuro mb-2">Controle Financeiro Total</h4>
+                                <p class="text-gray-600">Abandone as planilhas! Registre despesas e receitas com
+                                    facilidade e veja relatórios claros que mostram a saúde financeira da sua
+                                    fazenda.</p>
+                            </div>
+
+                            <div class="splash-benefit-card">
+                                <svg class="w-12 h-12 mx-auto mb-4 text-laranja" xmlns="http://www.w3.org/2000/svg"
+                                     fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                          d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/>
+                                </svg>
+                                <h4 class="text-xl font-bold text-verde-escuro mb-2">Estoque Inteligente</h4>
+                                <p class="text-gray-600">Nunca mais seja pego de surpresa. Controle a entrada e saída de
+                                    insumos, sementes e produtos, sabendo exatamente o que você tem e onde está.</p>
+                            </div>
+
+                            <div class="splash-benefit-card">
+                                <svg class="w-12 h-12 mx-auto mb-4 text-laranja" xmlns="http://www.w3.org/2000/svg"
+                                     fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                          d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z"/>
+                                </svg>
+                                <h4 class="text-xl font-bold text-verde-escuro mb-2">Acompanhamento de Safras</h4>
+                                <p class="text-gray-600">Monitore cada etapa do seu plantio, da semeadura à colheita.
+                                    Registre áreas, datas e observações para otimizar seus resultados safra após
+                                    safra.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-16">
+                        <h3 class="text-2xl font-semibold text-center text-laranja mb-8">Tome Decisões com Inteligência
+                            Artificial <span
+                                    class="text-sm align-super bg-laranja text-white px-2 py-1 rounded-full font-bold">PREMIUM</span>
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+                            <div class="splash-benefit-card">
+                                <svg class="w-12 h-12 mx-auto mb-4 text-laranja" xmlns="http://www.w3.org/2000/svg"
+                                     fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                          d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                          d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z"/>
+                                </svg>
+                                <h4 class="text-xl font-bold text-verde-escuro mb-2">Análise de Solo por Foto</h4>
+                                <p class="text-gray-600">A tecnologia do futuro no seu bolso. Tire uma foto da sua terra
+                                    e receba uma análise sobre textura, matéria orgânica e recomendações práticas.</p>
+                            </div>
+
+                            <div class="splash-benefit-card">
+                                <svg class="w-12 h-12 mx-auto mb-4 text-laranja" xmlns="http://www.w3.org/2000/svg"
+                                     fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                          d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 18V6.75c0-.621.504-1.125 1.125-1.125H9.375m3 7.5L9 15m0 0l3-3m-3 3v-3m6 3l3-3m0 0l-3-3m3 3V9"/>
+                                </svg>
+                                <h4 class="text-xl font-bold text-verde-escuro mb-2">Análises de Mercado</h4>
+                                <p class="text-gray-600">Nossa IA lê as notícias do agro e traduz o que realmente
+                                    importa para você: impactos em preços, custos e o melhor momento para agir.</p>
+                            </div>
+
+                            <div class="splash-benefit-card">
+                                <svg class="w-12 h-12 mx-auto mb-4 text-laranja" xmlns="http://www.w3.org/2000/svg"
+                                     fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                          d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>
+                                </svg>
+                                <h4 class="text-xl font-bold text-verde-escuro mb-2">Relatórios Visuais</h4>
+                                <p class="text-gray-600">Transforme seus dados em gráficos fáceis de entender. Visualize
+                                    a evolução da área plantada e suas despesas por categoria para planejar o
+                                    futuro.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h3 class="text-2xl font-semibold text-center text-laranja mb-8">Seu Parceiro de
+                            Crescimento</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+
+                            <div class="splash-benefit-card">
+                                <svg class="w-12 h-12 mx-auto mb-4 text-laranja" xmlns="http://www.w3.org/2000/svg"
+                                     fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                          d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.94-.416-1.258a11.94 11.94 0 01-2.16-5.224C2.03 8.25 6.06 4.5 11.025 4.5 16.99 4.5 21 8.444 21 12z"/>
+                                </svg>
+                                <h4 class="text-xl font-bold text-verde-escuro mb-2">Amigo do Campo (Chat com IA)</h4>
+                                <p class="text-gray-600">Tem uma dúvida rápida sobre pragas, clima ou manejo? Converse
+                                    com nosso assistente virtual treinado para o agro brasileiro e obtenha respostas
+                                    instantâneas.</p>
+                            </div>
+
+                            <div class="splash-benefit-card">
+                                <svg class="w-12 h-12 mx-auto mb-4 text-laranja" xmlns="http://www.w3.org/2000/svg"
+                                     fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                          d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/>
+                                </svg>
+                                <h4 class="text-xl font-bold text-verde-escuro mb-2">Promoções e Oportunidades</h4>
+                                <p class="text-gray-600">Fique de olho em nossa área de promoções, com ofertas e
+                                    parcerias selecionadas que podem ajudar a reduzir seus custos e impulsionar seus
+                                    negócios.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Seção de Preço (Premium Teaser) -->
+            <section class="py-16 bg-gray-50">
+                <div class="container mx-auto px-6">
+                    <div class="splash-pricing-card text-white p-8 md:p-12 rounded-2xl text-center max-w-4xl mx-auto shadow-2xl">
+                        <h2 class="text-3xl md:text-4xl font-bold mb-4">Desbloqueie o Poder Total do CampoDigital</h2>
+                        <p class="text-lg text-green-200 mb-6">Acesse análises com IA, notícias de mercado, métricas
+                            avançadas e muito mais.</p>
+                        <div class="my-8">
+                            <span class="text-5xl font-extrabold text-white">Demonstração gratuita</span>
+                            <span class="text-xl text-green-200">/mês</span>
+                            <span class="block text-lg text-yellow-400 line-through mt-2">De R$39,90</span>
+                        </div>
+                        <p class="text-sm text-green-300 mb-8">(Para assinar, basta criar sua conta gratuita e clicar em
+                            "Assinar Premium" no menu)</p>
+                        <button id="goToRegisterBtnPricing"
+                                class="bg-white text-verde-escuro font-bold py-3 px-10 rounded-full hover:bg-gray-200 transition duration-300 text-lg">
+                            Criar Conta e Explorar
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Rodapé -->
+        <footer class="bg-verde-escuro text-white py-8">
+            <div class="container mx-auto px-6 text-center">
+                <img src="/static/logo_campodigital.jpg" alt="CampoDigital Logo" class="h-10 w-auto mx-auto mb-4">
+
+                <p>Campo Digital</p>
+                <div class="mt-4">
+                </div>
+            </div>
+        </footer>
+    </div>
+
+
+    <!-- Tela de Autenticação (Agora dentro do main-app-content, e oculta inicialmente) -->
+    <div id="authScreen" class="w-full max-w-md card-container p-8 text-center hidden">
+        <h1 class="text-5xl font-extrabold text-verde-escuro mb-6 animate-bounce-custom">
+            <!-- Caminho ajustado para a imagem estática para o ambiente de demonstração/Canvas -->
+            <img src="/static/logo_campodigital.jpg" alt="Campo Digital Logo"
+                 class="mx-auto h-24 mb-4 rounded-lg">
+            CampoDigital
+        </h1>
+        <p class="text-xl text-cinza-escuro mb-8 leading-relaxed">
+            Aceda à sua gestão rural.
+        </p>
+
+        <!-- Formulário de Registo -->
+        <div id="registerFormContainer" class="mb-10 p-6 bg-verde-claro rounded-lg shadow-inner">
+            <h2 class="text-2xl font-semibold text-verde-escuro mb-4">Criar Nova Conta</h2>
+            <form id="registerForm" class="space-y-4">
+                <input type="text" id="registerName" placeholder="Seu Nome *" required class="form-input rounded-md">
+                <input type="email" id="registerEmail" placeholder="Seu Email *" required class="form-input rounded-md">
+                <input type="password" id="registerPassword" placeholder="Senha com pelo menos 10 caracteres *" minlength="10" autocomplete="new-password" required
+                       class="form-input rounded-md">
+                <button type="submit" class="btn-primary w-full rounded-full">
+                    Registrar
+                </button>
+            </form>
+            <p id="registerMessage" class="mt-4 text-sm"></p>
+            <button id="showLoginFromRegisterBtn"
+                    class="text-laranja hover:underline font-medium mt-4 transition duration-300 ease-in-out">Já tem
+                conta? Iniciar Sessão.
+            </button>
+        </div>
+
+        <!-- Formulário de Login -->
+        <div id="loginFormContainer" class="p-6 bg-verde-claro rounded-lg shadow-inner hidden">
+            <h2 class="text-2xl font-semibold text-verde-escuro mb-4">Iniciar Sessão</h2>
+            <form id="loginForm" class="space-y-4">
+                <input type="email" id="loginEmail" placeholder="Seu Email *" required class="form-input rounded-md">
+                <input type="password" id="loginPassword" placeholder="Sua senha *" autocomplete="current-password" required
+                       class="form-input rounded-md">
+                <button type="submit" class="btn-primary w-full rounded-full">
+                    Iniciar Sessão
+                </button>
+            </form>
+            <p id="loginMessage" class="mt-4 text-sm"></p>
+            <button id="showRegisterFromLoginBtn"
+                    class="text-laranja hover:underline font-medium mt-4 transition duration-300 ease-in-out">Não tem
+                conta? Registrar-se.
+            </button>
+        </div>
+        <p id="authMessage" class="mt-4 text-sm"></p> <!-- Para mensagens de erro/sucesso do backend -->
+    </div>
+
+    <!-- Dashboard Principal (Conteúdo das Páginas Detalhadas - Hidden by default) -->
+    <div id="dashboardContent" class="hidden w-full max-w-5xl">
+        <div id="animaisPage" class="page-content card-container p-8 hidden">
+            <h2 class="text-3xl font-extrabold text-verde-escuro mb-6">Meu Rebanho</h2>
+
+            <div class="mb-10 p-6 bg-verde-claro rounded-lg shadow-inner">
+                <h3 class="text-2xl font-semibold text-verde-escuro mb-4" id="animalFormTitle">Adicionar Novo
+                    Animal</h3>
+                <form id="animalForm" class="space-y-4">
+                    <input type="hidden" id="animalIdToEdit">
+                    <input type="text" id="animalIdentificacao" placeholder="Identificação (Brinco, Nome) *" required
+                           class="form-input rounded-md">
+                    <input type="text" id="animalEspecie" placeholder="Espécie (ex: Bovino, Suíno) *" required
+                           class="form-input rounded-md">
+                    <input type="text" id="animalRaca" placeholder="Raça (ex: Nelore, Holandês) (Opcional)"
+                           class="form-input rounded-md">
+                    <select id="animalSexo" class="form-input rounded-md">
+                        <option value="">Sexo (Opcional)</option>
+                        <option value="Macho">Macho</option>
+                        <option value="Fêmea">Fêmea</option>
+                    </select>
+                    <label for="animalDataNascimento" class="block text-left text-sm font-medium text-cinza-escuro">Data
+                        de Nascimento (Opcional)</label>
+                    <input type="date" id="animalDataNascimento" class="form-input rounded-md">
+                    <select id="animalStatus" class="form-input rounded-md">
+                        <option value="Ativo">Ativo</option>
+                        <option value="Vendido">Vendido</option>
+                        <option value="Abate">Abate</option>
+                        <option value="Morto">Morto</option>
+                    </select>
+                    <textarea id="animalObservacoes" placeholder="Observações (opcional)" rows="3"
+                              class="form-input rounded-md"></textarea>
+
+                    <button type="submit" id="submitAnimalBtn" class="btn-primary rounded-full">
+                        Registrar Animal
+                    </button>
+                </form>
+                <p id="animalMessage" class="mt-4 text-sm"></p>
+            </div>
+
+            <button id="loadAnimais" class="btn-primary rounded-full mb-6">
+                Carregar Rebanho
+            </button>
+            <div id="animaisList" class="mt-6 text-left space-y-4">
+                <p class="text-cinza-escuro">Nenhum animal cadastrado ou carregado.</p>
+            </div>
+        </div>
+        <!-- Página: Meu Campo (Dashboard Inicial) -->
+        <div id="homePage" class="page-content card-container p-6 md:p-8 hidden bg-white">
+            <!-- CABEÇALHO -->
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8">
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-bold text-verde-escuro">👋 Olá, <span id="loggedInUserName"
+                                                                                              class="font-semibold"></span>!
+                    </h1>
+                    <p class="text-lg text-cinza-escuro mt-1">Pronto pra cuidar do seu campo hoje?</p>
+                </div>
+                <!-- Seção do Estado do Sistema (Visível apenas para Admin) -->
+                <div id="backendStatusSection" class="mt-4 sm:mt-0 text-right hidden">
+                    <button id="checkBackend" class="btn-secondary text-sm px-3 py-1">
+                        Verificar Backend
+                    </button>
+                    <p id="backendStatus" class="mt-1 text-xs font-medium"></p>
+                </div>
+            </div>
+
+            <!-- DICA DO DIA -->
+            <div class="bg-amber-100 border-l-4 border-amber-500 text-amber-800 p-4 rounded-r-lg mb-8 shadow-md flex items-center gap-4">
+                <svg class="w-8 h-8 flex-shrink-0" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
+                     fill="currentColor">
+                    <path d="M12 2.25a.75.75 0 01.75.75v.518a11.964 11.964 0 014.58 1.135 1.5 1.5 0 011.09 1.925l-.338 1.013a.75.75 0 01-1.425-.475l.338-1.013a.02.02 0 00-.014-.025 10.464 10.464 0 00-4.19-1.026.75.75 0 01-.741-.741V3a.75.75 0 01.75-.75zM12 15.75a.75.75 0 01.75.75v.518a11.964 11.964 0 01-4.58 1.135 1.5 1.5 0 01-1.09-1.925l.338-1.013a.75.75 0 011.425.475l-.338 1.013a.02.02 0 00.014.025 10.464 10.464 0 004.19-1.026.75.75 0 01.741-.741V16.5a.75.75 0 01-.75-.75zM15.75 12a.75.75 0 01.75-.75h.518a11.964 11.964 0 011.135-4.58 1.5 1.5 0 011.925-1.09l1.013.338a.75.75 0 01.475-1.425l-1.013-.338a.02.02 0 00-.025.014 10.464 10.464 0 00-1.026 4.19.75.75 0 01-.741.741H16.5a.75.75 0 01-.75-.75zM8.25 12a.75.75 0 01-.75-.75h-.518a11.964 11.964 0 01-1.135-4.58 1.5 1.5 0 011.09-1.925l1.013.338a.75.75 0 01.475-1.425l-1.013-.338a.02.02 0 00-.025.014 10.464 10.464 0 00-1.026 4.19.75.75 0 01.741.741H7.5a.75.75 0 01.75.75zM12 8.25a3.75 3.75 0 100 7.5 3.75 3.75 0 000-7.5z"/>
+                </svg>
+                <div>
+                    <p class="font-bold">🌤️ Dica do Dia</p>
+                    <p>Vai fazer sol o dia todo. Ideal para aplicar fertilizante!</p>
+                </div>
+            </div>
+
+            <!-- RESUMO DA PROPRIEDADE -->
+            <div class="mb-8">
+                <h2 class="text-2xl font-bold text-verde-escuro mb-4">Resumo da Propriedade</h2>
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                    <!-- Card Produtores -->
+                    <div class="summary-card">
+                        <div class="summary-card-icon bg-blue-100 text-blue-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                                 stroke="currentColor" class="w-6 h-6">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                      d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m-7.5-2.964A3 3 0 0112 12c1.18 0 2.21.61 2.75 1.536m-4.246-1.536a3 3 0 01-4.246 0M12 12a3 3 0 01-3-3m3 3a3 3 0 003-3m-3 3a3 3 0 01-3 3m3-3a3 3 0 003 3m-9.75-3.09a3 3 0 01-4.246 0m4.246 0a3 3 0 00-4.246 0m11.25 0a3 3 0 01-4.246 0m4.246 0a3 3 0 00-4.246 0M12 3a3 3 0 00-3 3m3-3a3 3 0 013 3m-3-3a3 3 0 00-3 3m3 3a3 3 0 01-3-3m3 3a3 3 0 003-3m-3 3a3 3 0 01-3 3m3-3a3 3 0 003 3"/>
+                            </svg>
+                        </div>
+                        <p class="summary-card-title">Produtores</p>
+                        <p id="summaryProdutores" class="summary-card-value">...</p>
+                    </div>
+                    <!-- Card Despesas -->
+                    <div class="summary-card">
+                        <div class="summary-card-icon bg-red-100 text-red-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                                 stroke="currentColor" class="w-6 h-6">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                      d="M2.25 18.75a60.07 60.07 0 0115.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 013 6h-.75m0 0v-.375c0-.621.504-1.125 1.125-1.125H20.25M2.25 6v9m18-10.5v.75c0 .414-.336.75-.75.75h-1.5a.75.75 0 01-.75-.75V4.5m3 0v.375c0 .621-.504 1.125-1.125 1.125h-2.25"/>
+                            </svg>
+                        </div>
+                        <p class="summary-card-title">Despesas Totais</p>
+                        <p id="summaryDespesas" class="summary-card-value">...</p>
+                    </div>
+                    <!-- Card Estoque -->
+                    <div class="summary-card">
+                        <div class="summary-card-icon bg-yellow-100 text-yellow-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                                 stroke="currentColor" class="w-6 h-6">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                      d="M20.25 7.5l-.625 10.632a2.25 2.25 0 01-2.247 2.118H6.622a2.25 2.25 0 01-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z"/>
+                            </svg>
+                        </div>
+                        <p class="summary-card-title">Itens em Estoque</p>
+                        <p id="summaryEstoque" class="summary-card-value">...</p>
+                    </div>
+                    <!-- Card Plantios -->
+                    <div class="summary-card">
+                        <div class="summary-card-icon bg-green-100 text-green-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                                 stroke="currentColor" class="w-6 h-6">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                      d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.898 20.624l-.219.22a3.375 3.375 0 00-4.773-4.773l.22-.219a3.375 3.375 0 004.774 4.774z"/>
+                            </svg>
+                        </div>
+                        <p class="summary-card-title">Registros de Plantio</p>
+                        <p id="summaryPlantios" class="summary-card-value">...</p>
+                    </div>
+                    <!-- Card Área -->
+                    <div class="summary-card">
+                        <div class="summary-card-icon bg-purple-100 text-purple-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                                 stroke="currentColor" class="w-6 h-6">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                      d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z"/>
+                            </svg>
+                        </div>
+                        <p class="summary-card-title">Área Plantada (ha)</p>
+                        <p id="summaryAreaPlantada" class="summary-card-value">...</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AÇÕES RÁPIDAS -->
+            <div>
+                <h2 class="text-2xl font-bold text-verde-escuro mb-4">Ações Rápidas</h2>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    <button class="action-button premium-feature-button" data-page-nav="metrics">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                             stroke="currentColor" class="w-8 h-8">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>
+                        </svg>
+                        Métricas e IA
+                    </button>
+                    <button class="action-button premium-feature-button" data-page-nav="soil-analysis">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                             stroke="currentColor" class="w-8 h-8">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0zM18.75 10.5h.008v.008h-.008V10.5z"/>
+                        </svg>
+                        Análise de Solo
+                    </button>
+                    <button class="action-button premium-feature-button" data-page-nav="news">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                             stroke="currentColor" class="w-8 h-8">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M12 7.5h1.5m-1.5 3h1.5m-7.5 3h7.5m-7.5 3h7.5m3-9h3.375c.621 0 1.125.504 1.125 1.125V18a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 18V6.75c0-.621.504-1.125 1.125-1.125H9.375m3 7.5L9 15m0 0l3-3m-3 3v-3m6 3l3-3m0 0l-3-3m3 3V9"/>
+                        </svg>
+                        Notícias do Agro
+                    </button>
+                    <button class="action-button" data-page-nav="plantio">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                             stroke="currentColor" class="w-8 h-8">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.898 20.624l-.219.22a3.375 3.375 0 00-4.773-4.773l.22-.219a3.375 3.375 0 004.774 4.774z"/>
+                        </svg>
+                        Novo Plantio
+                    </button>
+                    <button class="action-button" data-page-nav="chat">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                             stroke="currentColor" class="w-8 h-8">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.94-.416-1.258a11.94 11.94 0 01-2.16-5.224C2.03 8.25 6.06 4.5 11.025 4.5 16.99 4.5 21 8.444 21 12z"/>
+                        </svg>
+                        Amigo do Campo
+                    </button>
+                    <button class="action-button" data-page-nav="promotions">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                             stroke="currentColor" class="w-8 h-8">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                  d="M9.568 3H5.25A2.25 2.25 0 003 5.25v4.318c0 .597.237 1.17.659 1.591l9.581 9.581c.699.699 1.78.872 2.607.33a18.095 18.095 0 005.223-5.223c.542-.827.369-1.908-.33-2.607L11.16 3.66A2.25 2.25 0 009.568 3z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 6h.008v.008H6V6z"/>
+                        </svg>
+                        Promoções
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Página: Meu Perfil de Produtor (Antiga 'Produtores', agora um único perfil por usuário) -->
+        <div id="profilePage" class="page-content card-container p-8 hidden">
+            <h2 class="text-3xl font-extrabold text-verde-escuro mb-6" id="profilePageTitle">Meu Perfil de Produtor</h2>
+            <p class="text-md text-cinza-escuro mb-4">
+                Cadastre ou atualize as informações do seu perfil de produtor rural.
+                <span id="profileCreationMessage" class="font-semibold text-laranja hidden">Por favor, preencha este formulário para começar a usar o aplicativo!</span>
+            </p>
+
+            <!-- Formulário de Perfil do Produtor (mantido, mas sem botão de carregar ou lista) -->
+            <div class="mb-10 p-6 bg-verde-claro rounded-lg shadow-inner">
+                <form id="produtorForm" class="space-y-4">
+                    <input type="hidden" id="produtorIdToEdit">
+                    <input type="text" id="produtorNome" placeholder="Seu Nome *" required
+                           class="form-input rounded-md">
+                    <!-- Email do Produtor: agora será do User e não editável aqui -->
+                    <input type="email" id="produtorEmail" placeholder="Seu Email"
+                           class="form-input rounded-md bg-gray-200" disabled>
+                    <input type="text" id="produtorTelefone" placeholder="Telefone (opcional)"
+                           class="form-input rounded-md">
+                    <input type="text" id="produtorPropriedade" placeholder="Nome da Propriedade (opcional)"
+                           class="form-input rounded-md">
+                    <select id="produtorRegion" class="form-input rounded-md">
+                        <option value="">Região (Opcional)</option>
+                        <option value="Sudeste">Sudeste</option>
+                        <option value="Sul">Sul</option>
+                        <option value="Centro-Oeste">Centro-Oeste</option>
+                        <option value="Nordeste">Nordeste</option>
+                        <option value="Norte">Norte</option>
+                        <option value="Outra">Outra</option>
+                    </select>
+                    <select id="produtorPropertyType" class="form-input rounded-md">
+                        <option value="">Tipo de Propriedade (Opcional)</option>
+                        <option value="Pequena">Pequena</option>
+                        <option value="Média">Média</option>
+                        <option value="Grande">Grande</option>
+                    </select>
+                    <input type="text" id="produtorMainCulture"
+                           placeholder="Cultura Principal (ex: Soja, Milho, Gado) (Opcional)"
+                           class="form-input rounded-md">
+
+                    <button type="submit" id="submitProdutorBtn" class="btn-primary rounded-full">
+                        Salvar Perfil
+                    </button>
+                </form>
+                <p id="produtorMessage" class="mt-4 text-sm"></p>
+            </div>
+
+            <!-- Seção para usuários Admin: eles ainda precisam ver a lista de todos os produtores -->
+            <div id="allProdutoresAdminSection" class="mt-10 p-6 bg-branco rounded-lg shadow-md hidden">
+                <h3 class="text-2xl font-semibold text-verde-escuro mb-4">Gerenciar Todos os Produtores (Admin)</h3>
+                <button id="loadAllProdutoresAdmin" class="btn-primary rounded-full mb-6">
+                    Carregar Todos os Produtores
+                </button>
+                <div id="produtoresListAdmin" class="mt-6 text-left space-y-4">
+                    <p class="text-cinza-escuro">Clique em "Carregar Todos os Produtores" para ver a lista.</p>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- Página: Despesas -->
+        <div id="despesasPage" class="page-content card-container p-8 hidden">
+            <h2 class="text-3xl font-extrabold text-verde-escuro mb-6">Despesas Registradas</h2>
+
+            <!-- Seção para Adicionar/Editar Despesa -->
+            <div class="mb-10 p-6 bg-verde-claro rounded-lg shadow-inner">
+                <h3 class="text-2xl font-semibold text-verde-escuro mb-4" id="despesaFormTitle">Adicionar Nova
+                    Despesa</h3>
+                <form id="despesaForm" class="space-y-4">
+                    <input type="hidden" id="despesaIdToEdit">
+                    <input type="text" id="despesaDescricao" placeholder="Descrição da Despesa *" required
+                           class="form-input rounded-md">
+                    <input type="number" id="despesaValor" placeholder="Valor (R$) *" step="0.01" required
+                           class="form-input rounded-md">
+                    <label for="despesaProdutorSelect" class="block text-left text-sm font-medium text-cinza-escuro">Selecione
+                        o Produtor *</label>
+                    <select id="despesaProdutorSelect" required class="form-input rounded-md">
+                        <option value="">Carregando Produtores...</option>
+                    </select>
+                    <input type="text" id="despesaCategoria" placeholder="Categoria (opcional)"
+                           class="form-input rounded-md">
+                    <button type="submit" id="submitDespesaBtn" class="btn-primary rounded-full">
+                        Registrar Despesa
+                    </button>
+                </form>
+                <p id="despesaMessage" class="mt-4 text-sm"></p>
+            </div>
+
+            <button id="loadDespesas" class="btn-primary rounded-full mb-6">
+                Carregar Despesas
+            </button>
+            <div id="despesasList" class="mt-6 text-left space-y-4">
+                <p class="text-cinza-escuro">Nenhuma despesa cadastrada ou carregada.</p>
+            </div>
+        </div>
+
+        <!-- Página: Estoque -->
+        <div id="estoquePage" class="page-content card-container p-8 hidden">
+            <h2 class="text-3xl font-extrabold text-verde-escuro mb-6">Itens em Estoque</h2>
+
+            <!-- Seção para Adicionar/Editar Item de Estoque -->
+            <div class="mb-10 p-6 bg-verde-claro rounded-lg shadow-inner">
+                <h3 class="text-2xl font-semibold text-verde-escuro mb-4" id="estoqueFormTitle">Adicionar Novo Item de
+                    Estoque</h3>
+                <form id="estoqueForm" class="space-y-4">
+                    <input type="hidden" id="estoqueIdToEdit">
+                    <input type="text" id="estoqueItem" placeholder="Nome do Item *" required
+                           class="form-input rounded-md">
+                    <input type="number" id="estoqueQuantidade" placeholder="Quantidade *" step="0.01" required
+                           class="form-input rounded-md">
+                    <input type="text" id="estoqueUnidade" placeholder="Unidade (ex: kg, sacas, litros) *" required
+                           class="form-input rounded-md">
+                    <label for="estoqueProdutorSelect" class="block text-left text-sm font-medium text-cinza-escuro">Selecione
+                        o Produtor *</label>
+                    <select id="estoqueProdutorSelect" required class="form-input rounded-md">
+                        <option value="">Carregando Produtores...</option>
+                    </select>
+                    <input type="text" id="estoqueLocalizacao" placeholder="Localização (opcional)"
+                           class="form-input rounded-md">
+                    <button type="submit" id="submitEstoqueBtn" class="btn-primary rounded-full">
+                        Adicionar Item ao Estoque
+                    </button>
+                </form>
+                <p id="estoqueMessage" class="mt-4 text-sm"></p>
+            </div>
+
+            <button id="loadEstoque" class="btn-primary rounded-full mb-6">
+                Carregar Itens de Estoque
+            </button>
+            <div id="estoqueList" class="mt-6 text-left space-y-4">
+                <p class="text-cinza-escuro">Nenhum item em estoque ou carregado.</p>
+            </div>
+        </div>
+
+        <!-- Página: Plantio -->
+        <div id="plantioPage" class="page-content card-container p-8 hidden">
+            <h2 class="text-3xl font-extrabold text-verde-escuro mb-6">Registros de Plantio</h2>
+
+            <!-- Seção para Adicionar/Editar Registro de Plantio -->
+            <div class="mb-10 p-6 bg-verde-claro rounded-lg shadow-inner">
+                <h3 class="text-2xl font-semibold text-verde-escuro mb-4" id="plantioFormTitle">Registrar Novo
+                    Plantio</h3>
+                <form id="plantioForm" class="space-y-4">
+                    <input type="hidden" id="plantioIdToEdit">
+                    <input type="text" id="plantioCultura" placeholder="Cultura (ex: Milho, Soja) *" required
+                           class="form-input rounded-md">
+                    <input type="number" id="plantioArea" placeholder="Área (hectares) *" step="0.01" required
+                           class="form-input rounded-md">
+                    <label for="plantioDataPlantio" class="block text-left text-sm font-medium text-cinza-escuro">Data
+                        do Plantio *</label>
+                    <input type="date" id="plantioDataPlantio" required class="form-input rounded-md">
+                    <label for="plantioDataColheitaPrevista"
+                           class="block text-left text-sm font-medium text-cinza-escuro">Data Prevista da Colheita
+                        (opcional)</label>
+                    <input type="date" id="plantioDataColheitaPrevista" class="form-input rounded-md">
+                    <select id="plantioStatus" class="form-input rounded-md">
+                        <option value="Em Andamento">Em Andamento</option>
+                        <option value="Concluído">Concluído</option>
+                        <option value="Cancelado">Cancelado</option>
+                    </select>
+                    <textarea id="plantioObservacoes" placeholder="Observações (opcional)" rows="3"
+                              class="form-input rounded-md"></textarea>
+                    <label for="plantioProdutorSelect" class="block text-left text-sm font-medium text-cinza-escuro">Selecione
+                        o Produtor *</label>
+                    <select id="plantioProdutorSelect" required class="form-input rounded-md">
+                        <option value="">Carregando Produtores...</option>
+                    </select>
+                    <button type="submit" id="submitPlantioBtn" class="btn-primary rounded-full">
+                        Registrar Plantio
+                    </button>
+                </form>
+                <p id="plantioMessage" class="mt-4 text-sm"></p>
+            </div>
+
+            <button id="loadPlantios" class="btn-primary rounded-full mb-6">
+                Carregar Plantios
+            </button>
+            <div id="plantiosList" class="mt-6 text-left space-y-4">
+                <p class="text-cinza-escuro">Nenhum registro de plantio ou carregado.</p>
+            </div>
+        </div>
+
+        <!-- Página: Métricas e IA (APENAS gráficos) -->
+        <div id="metricsPage" class="page-content card-container p-8 hidden">
+            <h2 class="text-3xl font-extrabold text-verde-escuro mb-6">Métricas e IA</h2>
+            <button id="loadMetricsBtn" class="btn-primary rounded-full mb-6">
+                Carregar Métricas Pessoais
+            </button>
+            <!-- Gráficos de Dados - Permanece aqui -->
+            <div class="mt-10 p-6 bg-branco rounded-lg shadow-md border-l-4 border-verde-escuro">
+                <h2 class="text-2xl font-semibold text-verde-escuro mb-6">Visualização de Dados</h2>
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div class="bg-beige p-4 rounded-lg shadow-md border-l-4 border-laranja relative h-72 flex items-center justify-center">
+                        <canvas id="expensesByCategoryChart" class="w-full h-full"></canvas>
+                        <p id="expensesChartMessage"
+                           class="chart-message-overlay text-cinza-escuro text-lg font-medium"></p>
+                    </div>
+                    <div class="bg-beige p-4 rounded-lg shadow-md border-l-4 border-verde-escuro relative h-72 flex items-center justify-center">
+                        <canvas id="areaByCultureChart" class="w-full h-full"></canvas>
+                        <p id="areaChartMessage"
+                           class="chart-message-overlay text-cinza-escuro text-lg font-medium"></p>
+                    </div>
+                    <div class="lg:col-span-2 bg-beige p-4 rounded-lg shadow-md border-l-4 border-laranja relative h-80 flex items-center justify-center">
+                        <canvas id="monthlyAreaChart" class="w-full h-full"></canvas>
+                        <p id="monthlyAreaChartMessage"
+                           class="chart-message-overlay text-cinza-escuro text-lg font-medium"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Página: Análise de Solo -->
+        <div id="soil-analysisPage" class="page-content card-container p-8 hidden">
+            <h2 class="text-3xl font-extrabold text-verde-escuro mb-6">Análise de Solo por Foto (IA)</h2>
+            <p class="text-md text-cinza-escuro mb-4">Envie uma foto do seu solo para uma análise inicial por
+                Inteligência Artificial.</p>
+            <form id="soilAnalysisForm" class="space-y-4 p-6 bg-verde-claro rounded-lg shadow-inner">
+                <input type="file" id="soilImageInput" accept="image/*" required class="form-input rounded-md">
+                <button type="submit" id="analyzeSoilBtn" class="btn-primary w-full rounded-full">
+                    Analisar Solo
+                </button>
+            </form>
+            <div id="soilAnalysisResult"
+                 class="mt-6 p-4 bg-branco rounded-lg border border-cinza-claro text-left hidden">
+                <p class="font-bold text-verde-escuro mb-2">Resultado da Análise:</p>
+                <p id="soilAnalysisText" class="text-cinza-escuro whitespace-pre-wrap analysis-content"></p>
+                <!-- Feedback da IA para análise de solo -->
+                <div class="mt-4">
+                    <p class="font-semibold text-cinza-escuro">Esta análise foi útil?</p>
+                    <div class="flex space-x-2 mt-2">
+                        <button data-rating="5" data-interaction="soil_analysis"
+                                class="ai-feedback-btn btn-primary px-3 py-1 text-sm rounded-full">Muito Útil (5)
+                        </button>
+                        <button data-rating="3" data-interaction="soil_analysis"
+                                class="ai-feedback-btn btn-secondary px-3 py-1 text-sm rounded-full">Razoável (3)
+                        </button>
+                        <button data-rating="1" data-interaction="soil_analysis"
+                                class="ai-feedback-btn btn-danger px-3 py-1 text-sm rounded-full">Pouco Útil (1)
+                        </button>
+                    </div>
+                    <p id="soilFeedbackMessage" class="mt-2 text-sm text-cinza-escuro"></p>
+                </div>
+            </div>
+            <p id="soilAnalysisMessage" class="mt-4 text-sm"></p>
+        </div>
+
+        <!-- Página: Notícias -->
+        <div id="newsPage" class="page-content card-container p-8 hidden">
+            <h2 class="text-3xl font-extrabold text-verde-escuro mb-6">Notícias do Agronegócio (IA)</h2>
+            <p class="text-md text-cinza-escuro mb-4">Mantenha-se atualizado com notícias relevantes e suas análises de
+                impacto no setor agrícola. As notícias são atualizadas automaticamente.</p>
+            <!-- Botão "Carregar Notícias" removido -->
+            <p id="newsFetchMessage" class="mt-4 text-sm"></p>
+
+            <div id="newsList" class="mt-6 text-left space-y-4">
+                <p class="text-cinza-escuro" id="newsLoadingMessage">Carregando notícias...</p>
+            </div>
+        </div>
+
+        <!-- Página: Chat com Amigo do Campo -->
+        <div id="chatPage" class="page-content card-container p-8 hidden">
+            <h2 class="text-3xl font-extrabold text-verde-escuro mb-6">Amigo do Campo (Chat com IA)</h2>
+            <p class="text-md text-cinza-escuro mb-4">Converse com o nosso especialista em agricultura e tire as suas
+                dúvidas sobre o campo!</p>
+
+            <div class="chat-container">
+                <div id="chatMessages" class="chat-messages">
+                    <div class="chat-message-bubble chat-message-ai">Olá! Eu sou o Amigo do Campo. Como posso te ajudar
+                        hoje com suas questões rurais?
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" id="chatInput" placeholder="Digite sua mensagem..." class="chat-input">
+                    <button id="chatSendBtn" class="chat-send-btn">Enviar</button>
+                </div>
+            </div>
+            <p id="chatMessage" class="mt-4 text-sm text-red-soft"></p>
+        </div>
+
+        <!-- Página: Promoções -->
+        <div id="promotionsPage" class="page-content card-container p-8 hidden"
+             style="background-color: var(--color-promotions-background);">
+            <h2 class="text-3xl font-extrabold text-verde-escuro mb-6">Promoções para o Produtor Rural</h2>
+
+            <!-- Seção para Adicionar Promoção (APENAS ADMIN) -->
+            <div id="addPromotionSection" class="mb-10 p-6 bg-verde-claro rounded-lg shadow-inner hidden">
+                <h3 class="text-2xl font-semibold text-verde-escuro mb-4">Adicionar Nova Promoção</h3>
+                <form id="addPromotionForm" class="space-y-4">
+                    <input type="text" id="promotionTitle" placeholder="Título da Promoção *" required
+                           class="form-input rounded-md">
+                    <textarea id="promotionDescription" placeholder="Descrição da Promoção (opcional)" rows="3"
+                              class="form-input rounded-md"></textarea>
+
+                    <!-- Área de Upload de Imagem -->
+                    <div class="image-upload-area" id="promotionImageUploadArea">
+                        <input type="file" id="promotionImageInput" accept="image/*" class="hidden">
+                        <p class="text-cinza-escuro">Arraste e solte uma imagem aqui, ou clique para selecionar.</p>
+                        <img id="promotionImagePreview" class="image-preview hidden" src="#" alt="Preview da Imagem">
+                    </div>
+                    <p id="imageUploadMessage" class="mt-2 text-sm text-red-soft"></p>
+
+                    <input type="url" id="promotionProductLink" placeholder="Link do Produto Afiliado *" required
+                           class="form-input rounded-md">
+                    <button type="submit" id="submitPromotionBtn" class="btn-primary rounded-full">
+                        Adicionar Promoção
+                    </button>
+                </form>
+                <p id="promotionMessage" class="mt-4 text-sm"></p>
+            </div>
+
+            <button id="loadPromotionsBtn" class="btn-primary rounded-full mb-6">
+                Carregar Promoções
+            </button>
+            <div id="promotionsList" class="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <p class="text-cinza-escuro text-center col-span-full">Nenhuma promoção para exibir ou carregada.</p>
+            </div>
+        </div>
+
+        <!-- Página: Assinatura Premium (NOVO DESIGN) -->
+        <div id="premiumPage" class="page-content hidden flex items-center justify-center p-4 bg-beige">
+            <div class="max-w-4xl w-full grid md:grid-cols-2 bg-white rounded-2xl shadow-2xl overflow-hidden">
+                <!-- Lado Esquerdo: Informações -->
+                <div class="p-8 md:p-12 flex flex-col justify-center">
+                    <h1 class="text-3xl md:text-4xl font-bold text-gray-800 leading-tight">
+                        <span class="text-green-600">🌾</span> Transforme sua lavoura em lucro com inteligência digital!
+                    </h1>
+                    <p class="mt-4 text-gray-600 text-lg">
+                        Por apenas <strong class="text-orange-500">Demonstração gratuita/mês</strong>, você terá o controle total da
+                        sua produção.
+                    </p>
+
+                    <div class="mt-8 space-y-4">
+                        <div class="flex items-start">
+                            <span class="text-green-500 text-2xl mr-3">🌱</span>
+                            <p class="text-gray-700"><strong>Análise de Solo por Foto:</strong> Descubra o potencial da
+                                sua terra com a câmera do seu celular.</p>
+                        </div>
+                        <div class="flex items-start">
+                            <span class="text-green-500 text-2xl mr-3">📈</span>
+                            <p class="text-gray-700"><strong>Gestão Simplificada:</strong> Controle suas finanças,
+                                estoque e plantios de forma fácil e visual.</p>
+                        </div>
+                        <div class="flex items-start">
+                            <span class="text-green-500 text-2xl mr-3">💡</span>
+                            <p class="text-gray-700"><strong>Insights de Mercado com IA:</strong> Receba análises de
+                                notícias para tomar decisões mais inteligentes.</p>
+                        </div>
+                        <div class="flex items-start">
+                            <span class="text-green-500 text-2xl mr-3">✨</span>
+                            <p class="text-gray-700"><strong>E muito mais:</strong> Ferramentas e recursos em constante
+                                evolução para impulsionar seu sucesso.</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-10 text-center md:text-left">
+                        <p class="mt-4 text-sm text-gray-700">Use a conta de demonstração gerada pelo comando de preparação para explorar os recursos Premium.</p>
+                    </div>
+                </div>
+
+                <!-- Lado Direito: Imagem -->
+                <div class="hidden md:block bg-green-50">
+                    <img src="https://images.unsplash.com/photo-1625246333195-78d9c38ad449?q=80&w=1974&auto=format&fit=crop"
+                         alt="Produtor rural utilizando tecnologia no campo"
+                         class="w-full h-full object-cover"
+                         data-fallback-image>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Overlay para o pagamento -->
+        <div id="loadingOverlay"
+             class="fixed top-0 left-0 w-full h-full bg-white bg-opacity-80 flex-col gap-4 hidden items-center justify-center z-[100]">
+            <div class="border-8 border-t-8 border-gray-200 border-t-green-600 rounded-full w-16 h-16 animate-spin"></div>
+            <p class="text-gray-700 font-semibold text-lg">Iniciando ambiente seguro de pagamento...</p>
+        </div>
+
+        <!-- NOVA Página: Administração -->
+        <div id="adminPage" class="page-content card-container p-8 hidden">
+            <h2 class="text-3xl font-extrabold text-verde-escuro mb-6">Painel de Administração</h2>
+
+            <!-- Seção de Métricas Globais (movidas para cá) -->
+            <div class="mb-8 p-6 bg-verde-claro rounded-lg shadow-inner">
+                <h3 class="text-2xl font-semibold text-verde-escuro mb-4">Métricas Globais do Sistema</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="bg-branco p-4 rounded-lg shadow-md border-l-4 border-laranja">
+                        <p class="text-laranja text-lg font-bold">Total de Usuários Registrados:</p>
+                        <p id="adminMetricTotalUsers" class="text-2xl font-extrabold text-laranja">...</p>
+                    </div>
+                    <div class="bg-branco p-4 rounded-lg shadow-md border-l-4 border-verde-escuro">
+                        <p class="text-verde-escuro text-lg font-bold">Usuários Online (Últimos 5 min):</p>
+                        <p id="adminMetricOnlineUsers" class="text-2xl font-extrabold text-verde-escuro">...</p>
+                    </div>
+                    <!-- Métricas de uso da IA globais (movidas para cá e prefixadas com adminMetric) -->
+                    <div class="bg-branco p-4 rounded-lg shadow-md border-l-4 border-laranja">
+                        <p class="text-laranja text-lg font-bold">Total de Análises de Solo (IA):</p>
+                        <p id="adminMetricSoilAnalyses" class="text-2xl font-extrabold text-verde-escuro">...</p>
+                    </div>
+                    <div class="bg-branco p-4 rounded-lg shadow-md border-l-4 border-laranja">
+                        <p class="text-laranja text-lg font-bold">Total de Análises de Notícias (IA):</p>
+                        <p id="adminMetricNewsAnalyses" class="text-2xl font-extrabold text-verde-escuro">...</p>
+                    </div>
+                    <div class="md:col-span-2 bg-branco p-4 rounded-lg shadow-md border-l-4 border-verde-escuro">
+                        <p class="text-verde-escuro text-lg font-bold">Avaliações Médias da IA (Global):</p>
+                        <div id="adminMetricAIAvgRatings" class="text-xl text-laranja space-y-1">...</div>
+                    </div>
+                    <div class="md:col-span-2 bg-branco p-4 rounded-lg shadow-md border-l-4 border-laranja">
+                        <p class="text-laranja text-lg font-bold">Distribuição de Culturas Principais (Global):</p>
+                        <div id="adminMetricMainCultures" class="text-xl text-verde-escuro space-y-1">...</div>
+                    </div>
+                    <div class="md:col-span-2 bg-branco p-4 rounded-lg shadow-md border-l-4 border-verde-escuro">
+                        <p class="text-verde-escuro text-lg font-bold">Distribuição de Regiões (Global):</p>
+                        <div id="adminMetricRegions" class="text-xl text-laranja space-y-1">...</div>
+                    </div>
+                    <div class="md:col-span-2 bg-branco p-4 rounded-lg shadow-md border-l-4 border-laranja">
+                        <p class="text-laranja text-lg font-bold">Distribuição de Tipos de Propriedade (Global):</p>
+                        <div id="adminMetricPropertyTypes" class="text-xl text-verde-escuro space-y-1">...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lista de Usuários -->
+            <div class="mb-8">
+                <h3 class="text-2xl font-semibold text-verde-escuro mb-4">Gerenciamento de Usuários</h3>
+                <button id="loadAllUsersBtn" class="btn-primary rounded-full mb-6">
+                    Carregar Todos os Usuários
+                </button>
+                <div id="usersListAdmin" class="overflow-x-auto bg-branco rounded-lg shadow-md">
+                    <table class="min-w-full table-auto">
+                        <thead>
+                        <tr class="user-table-header">
+                            <th class="px-4 py-2">ID</th>
+                            <th class="px-4 py-2">Email</th>
+                            <th class="px-4 py-2">Premium</th>
+                            <th class="px-4 py-2">Admin</th>
+                            <th class="px-4 py-2">Última Atividade</th>
+                            <th class="px-4 py-2">Ações</th>
+                        </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                        <!-- Usuários serão carregados aqui via JS -->
+                        <tr>
+                            <td colspan="6" class="text-center py-4 text-cinza-escuro">Clique em "Carregar Todos os
+                                Usuários" para ver a lista.
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <p id="usersListAdminMessage" class="text-sm text-center py-4 text-cinza-escuro"></p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>
+
